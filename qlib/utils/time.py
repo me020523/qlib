@@ -12,7 +12,7 @@ import re
 import pandas as pd
 
 from qlib.config import C
-from qlib.constant import REG_CN, REG_TW, REG_US
+from qlib.constant import REG_CN, REG_TW, REG_US, REG_CRYPTO
 
 
 CN_TIME = [
@@ -26,6 +26,7 @@ TW_TIME = [
     datetime.strptime("9:00", "%H:%M"),
     datetime.strptime("13:30", "%H:%M"),
 ]
+CRYPTO_TIME = [datetime.strptime("00:00", "%H:%M"), datetime.strptime("23:59", "%H:%M")] # 24/7
 
 
 @functools.lru_cache(maxsize=240)
@@ -63,6 +64,11 @@ def get_min_cal(shift: int = 0, region: str = REG_CN) -> List[time]:
     elif region == REG_US:
         for ts in list(
             pd.date_range(US_TIME[0], US_TIME[1] - timedelta(minutes=1), freq="1min") - pd.Timedelta(minutes=shift)
+        ):
+            cal.append(ts.time())
+    elif region == REG_CRYPTO:
+        for ts in list(
+            pd.date_range(CRYPTO_TIME[0], CRYPTO_TIME[1] - timedelta(minutes=1), freq="1min") - pd.Timedelta(minutes=shift)
         ):
             cal.append(ts.time())
     else:
